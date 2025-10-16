@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Cyber Hacker Interface — Centered Hacking Background</title>
+<style>
+  :root{
+    --bg-black: #010101;
+    --neon: #00ff33;
+    --neon-dim: rgba(0,255,51,0.12);
+    --muted: rgba(0,255,51,0.14);
+    --glass: rgba(255,255,255,0.02);
+  }
+  html,body{height:100%;margin:0;font-family: "Courier New", monospace;background:var(--bg-black);color:var(--neon);overflow:hidden}
+  /* rounded viewport feel similar to sample */
+  .viewport {
+    position:relative;
+    height:100vh;
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+  }
+
+  /* code wallpaper on the left with lots of lines */
+  .code-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index:0;
+    display:flex;
+    align-items:flex-start;
+    justify-content:flex-start;
+  }
+  .code-col {
+    width: 58%;
+    max-width: 980px;
+    height: 100%;
+    padding: 32px 48px;
+    color: var(--neon);
+    opacity: 0.12;
+    line-height: 1.45;
+    font-size: 14px;
+    white-space: pre-wrap;
+    overflow: hidden;
+    background: linear-gradient(90deg, rgba(0,0,0,0.0) 0%, rgba(0,0,0,0.2) 60%);
+    border-radius: 18px;
+    mask-image: linear-gradient(transparent 0%, black 8%, black 92%, transparent 100%);
+  }
+
+  /* subtle vignette & rounded corners like sample image */
+  .frame {
+    position:absolute;
+    inset: 0;
+    border-radius: 24px;
+    box-shadow: inset 0 0 80px rgba(0,0,0,0.6);
+    pointer-events:none;
+    z-index: 1;
+  }
+
+  /* center hacking box */
+  .hacking-box {
+    z-index: 5;
+    width: min(520px, 86%);
+    max-width: 520px;
+    padding: 18px;
+    background: rgba(0,0,0,0.65);
+    border: 3px solid var(--neon);
+    border-radius: 6px;
+    box-shadow: 0 10px 45px rgba(0,255,51,0.04), 0 0 18px rgba(0,255,51,0.06) inset;
+    text-align: center;
+    backdrop-filter: blur(2px);
+    transform-origin: center;
+  }
+
+  .hacking-title {
+    font-size: 28px;
+    letter-spacing: 4px;
+    margin: 6px 0 14px;
+    text-shadow: 0 1px 0 rgba(0,0,0,0.7), 0 0 12px rgba(0,255,51,0.2);
+  }
+
+  .progress-wrap {
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border-radius: 6px;
+    padding: 6px;
+    border: 1px solid rgba(0,255,51,0.06);
+    box-shadow: inset 0 3px 0 rgba(0,255,51,0.01);
+  }
+
+  .progress-bar {
+    height: 18px;
+    width: 0%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, rgba(0,255,51,0.95), rgba(0,200,150,0.9));
+    box-shadow: 0 8px 26px rgba(0,255,51,0.06);
+    transition: width 320ms linear;
+  }
+
+  .hacking-sub {
+    margin-top:10px;
+    font-size:13px;
+    color: var(--neon);
+    opacity:0.95;
+  }
+
+  .start-btn {
+    margin-top:14px;
+    display:inline-block;
+    padding: 10px 22px;
+    border-radius: 6px;
+    background: transparent;
+    border: 1px solid var(--neon);
+    color: var(--neon);
+    font-weight:700;
+    cursor: pointer;
+    transition: transform .12s, box-shadow .12s;
+    display: none;
+  }
+  .start-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,255,51,0.06); }
+
+  /* login panel (hidden initially) */
+  .login {
+    z-index:6;
+    display:none;
+    width: min(420px, 86%);
+    padding: 22px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.75), rgba(0,0,0,0.65));
+    border-radius: 8px;
+    border: 2px solid rgba(0,255,51,0.12);
+    box-shadow: 0 20px 70px rgba(0,0,0,0.6);
+    text-align:center;
+  }
+  .login h2 { color: var(--neon); margin: 0 0 12px; letter-spacing: 2px; }
+  .login input {
+    width: 90%;
+    max-width: 350px;
+    background: transparent;
+    border: 1px solid rgba(0,255,51,0.12);
+    color: var(--neon);
+    padding: 10px;
+    border-radius: 6px;
+    margin: 8px 0;
+    outline: none;
+    text-align: center;
+  }
+  .login .login-btn {
+    margin-top:10px;
+    padding: 10px 22px;
+    border-radius: 6px;
+    background: var(--neon);
+    color: #001;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 16px 36px rgba(0,255,51,0.06);
+  }
+
+  /* small responsive tweaks */
+  @media (max-width:640px){
+    .code-col{display:none}
+    .hacking-box{width: min(92%,420px)}
+  }
+</style>
+</head>
+<body>
+<div class="viewport">
+  <!-- decorative code background -->
+  <div class="code-bg" aria-hidden="true">
+    <pre id="codeLeft" class="code-col"></pre>
+  </div>
+
+  <div class="frame" aria-hidden="true"></div>
+
+  <!-- centered hacking box -->
+  <div id="hbox" class="hacking-box" role="region" aria-label="Hacking progress">
+    <div class="hacking-title">HACKING..</div>
+    <div class="progress-wrap" aria-hidden="false">
+      <div id="progress" class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+    </div>
+    <div id="statusText" class="hacking-sub">Initializing...</div>
+    <button id="startBtn" class="start-btn" aria-hidden="true">START</button>
+  </div>
+
+  <!-- login appears after clicking START -->
+  <div id="loginPanel" class="login" role="form" aria-hidden="true">
+    <h2>CYBER LOGIN</h2>
+    <input id="username" type="text" placeholder="Username" autocomplete="username">
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+    <button id="loginBtn" class="login-btn">Login</button>
+  </div>
+</div>
+
+<script>
+/* ---------- code wallpaper generator (visual only) ---------- */
+const sampleCode = [
+`class Stack<T> {
+  private vec<T> $stack;
+  private int $stackPtr;
+  public function __construct() {
+    $this->stackPtr = 0;
+    $this->stack = vec[];
+  }`,
+`public function push(T $value): void {
+  $this->stack[$this->stackPtr++] = $value;
+}`,
+`public function pop(): T {
+  if ($this->stackPtr > 0) {
+    return $this->stack[--$this->stackPtr];
+  } else {
+    throw new StackUnderflowException();
+  }
+}`,
+`namespace Hack\\UserDocumentation\\V1;
+require_once('Stack.inc.php');`,
+`function find_max_and_index(array<float> $nums): (int, float) {
+  $max = -INF;
+  $max_index = -1;
+  foreach ($nums as $index => $num) {
+    if ($num > $max) {
+      $max = $num;
+      $max_index = $index;
+    }
+  }
+  return tuple($max_index, $max);
+}`
+];
+
+function populateCode() {
+  const left = document.getElementById('codeLeft');
+  let out = '';
+  // repeat code with offset to look like wallpaper
+  for (let i = 0; i < 28; i++) {
+    const chunk = sampleCode[i % sampleCode.length];
+    // add small prefix like line numbers or markers
+    out += (' ' + (1000 + i) + '  ').slice(-6) + ' ' + chunk.split('\n').join('\n      ') + '\n\n';
+  }
+  left.textContent = out;
+}
+populateCode();
+
+/* ---------- optional animated "floating" opacity to mimic image feel ---------- */
+let codeOpacity = 0.12;
+let dir = 1;
+setInterval(() => {
+  codeOpacity += dir*0.0025;
+  if (codeOpacity > 0.18 || codeOpacity < 0.08) dir *= -1;
+  document.querySelector('.code-col').style.opacity = codeOpacity;
+}, 90);
+
+/* ---------- progress simulation & loading sequence ---------- */
+const progressEl = document.getElementById('progress');
+const statusText = document.getElementById('statusText');
+const startBtn = document.getElementById('startBtn');
+const hbox = document.getElementById('hbox');
+const loginPanel = document.getElementById('loginPanel');
+
+const seq = [
+  { text: 'Boot sequence engaged...', delay: 600, inc: 6 },
+  { text: 'Loading neural firewall...', delay: 900, inc: 12 },
+  { text: 'Decrypting virtual protocol...', delay: 900, inc: 10 },
+  { text: 'Mapping virtual hosts...', delay: 700, inc: 9 },
+  { text: 'Brute-forcing (simulated)...', delay: 1000, inc: 9 },
+  { text: 'Assembling credentials matrix...', delay: 800, inc: 12 },
+  { text: 'Finalizing...', delay: 600, inc: 8 }
+];
+
+let pct = 0;
+function runSequence(i=0) {
+  if (i >= seq.length) {
+    pct = 100;
+    updateProgress(pct, 'ACCESS READY');
+    // reveal START button after short pause
+    setTimeout(()=> {
+      startBtn.style.display = 'inline-block';
+      startBtn.setAttribute('aria-hidden','false');
+    }, 700);
+    return;
+  }
+  const step = seq[i];
+  statusText.textContent = step.text;
+  // animate small increments until next
+  const target = Math.min(98, pct + step.inc);
+  const stepInterval = setInterval(()=> {
+    if (pct >= target) {
+      clearInterval(stepInterval);
+      setTimeout(()=> runSequence(i+1), step.delay);
+    } else {
+      pct++;
+      updateProgress(pct, step.text + ' • ' + pct + '%');
+    }
+  }, 40);
+}
+
+function updateProgress(value, label) {
+  progressEl.style.width = value + '%';
+  progressEl.setAttribute('aria-valuenow', String(value));
+  statusText.textContent = label;
+}
+
+/* start sequence after tiny delay to feel natural */
+setTimeout(()=> runSequence(0), 700);
+
+/* ---------- when user clicks START, fade hacking box and show login centered ---------- */
+startBtn.addEventListener('click', ()=>{
+  // small glitch-like scale
+  hbox.animate([
+    { transform: 'scale(1)', opacity: 1 },
+    { transform: 'scale(0.98) translateY(-6px)', opacity: 0.95 },
+    { transform: 'scale(0)', opacity: 0 }
+  ], { duration: 420, easing: 'cubic-bezier(.2,.9,.1,1)' });
+
+  // fade out code background a bit to put focus on login
+  document.querySelector('.code-col').style.transition = 'opacity .6s ease';
+  document.querySelector('.code-col').style.opacity = '0.06';
+
+  // show login after animation
+  setTimeout(()=> {
+    hbox.style.display = 'none';
+    loginPanel.style.display = 'block';
+    loginPanel.setAttribute('aria-hidden','false');
+    // small entrance
+    loginPanel.animate([
+      { transform: 'translateY(8px) scale(0.98)', opacity: 0 },
+      { transform: 'translateY(0) scale(1)', opacity: 1 }
+    ], { duration: 380, easing: 'cubic-bezier(.2,.9,.1,1)'});
+  }, 420);
+});
+
+/* small login demo: show a fake check on Login button */
+document.getElementById('loginBtn').addEventListener('click', (e)=>{
+  e.preventDefault();
+  const user = document.getElementById('username').value || '[empty]';
+  const pass = document.getElementById('password').value ? '●●●●' : '[empty]';
+  statusText.textContent = `Attempting login for ${user}...`;
+  // small progress flicker then success (simulated only)
+  const oldPct = pct;
+  let p = 0;
+  const t = setInterval(()=> {
+    p += Math.floor(6 + Math.random()*8);
+    updateProgress(Math.min(100, oldPct + p), 'Authenticating...');
+    if (oldPct + p >= 100) {
+      clearInterval(t);
+      statusText.textContent = 'Authentication simulated — demo only';
+      // show success toast by briefly tinting login button
+      const btn = document.getElementById('loginBtn');
+      btn.textContent = 'Success';
+      setTimeout(()=> btn.textContent = 'Login', 1200);
+    }
+  }, 180);
+});
+
+/* make canvas resize friendly (if you'd like matrix too) -- omitted for clarity */
+</script>
+</body>
+</html>
